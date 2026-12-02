@@ -1,0 +1,29 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { isLive } from '../lib/content';
+
+const hasBlogPosts = (await getCollection('blog', isLive)).length > 0;
+---
+<BaseLayout title="Page not found" description="The page you were looking for does not exist on sanjaypanda.com.">
+  <section class="reading-shell">
+    <div class="reading-card">
+      <header class="article-head">
+        <div class="article-eyebrow">
+          <span class="eyebrow-note">404</span>
+          <span>· Not found</span>
+        </div>
+        <h1>This page isn&rsquo;t here</h1>
+        <p class="summary">
+          The link may be from an older version of the site or the page may have moved.
+        </p>
+      </header>
+      <div class="hero-actions">
+        <a class="btn-primary" href="/">Go home</a>
+        <a class="btn-secondary" href="/notes/">Browse notes</a>
+        {hasBlogPosts && <a class="btn-secondary" href="/blog/">Read the blog</a>}
+        <a class="btn-ghost" href="/videos/">Videos</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

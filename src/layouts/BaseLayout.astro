@@ -1,0 +1,123 @@
+---
+import { getCollection } from 'astro:content';
+import { isLive } from '../lib/content';
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  description?: string;
+}
+
+const {
+  title,
+  description = 'Sanjay Panda — building cloud data and AI systems, and sharing engineering notes, blog posts, and YouTube videos along the way.',
+} = Astro.props;
+
+const siteTitle = title === 'Home' ? 'Sanjay Kumar Panda' : `${title} — Sanjay Panda`;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const hasBlogPosts = (await getCollection('blog', isLive)).length > 0;
+
+// Dark-first default with explicit localStorage light override, applied pre-paint.
+const themeInit = `(function(){var t='dark';try{if(localStorage.getItem('theme')==='light')t='light';}catch(e){}
+var m=document.querySelector('meta[name="color-scheme"]');if(m)m.content=t;
+document.documentElement.dataset.theme=t;})();`;
+
+const path = Astro.url.pathname;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <script is:inline set:html={themeInit} />
+    <title>{siteTitle}</title>
+    <meta name="description" content={description} />
+    <meta property="og:title" content={title === 'Home' ? 'Sanjay Kumar Panda' : title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:site_name" content="Sanjay Panda" />
+    <meta name="twitter:card" content="summary" />
+    <link rel="canonical" href={canonical} />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <meta name="generator" content={Astro.generator} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="alternate" type="application/rss+xml" title="Sanjay Kumar Panda — Notes & Blog" href="/rss.xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="shell header-inner">
+        <a class="brand" href="/" aria-label="Sanjay Panda, home">
+          <span class="monogram" aria-hidden="true">SP</span>
+          <span>Sanjay Panda</span>
+        </a>
+        <nav class="nav" aria-label="Main">
+          <a href="/notes/" aria-current={path.startsWith('/notes') ? 'page' : undefined}>Notes</a>
+          {hasBlogPosts && (
+            <a href="/blog/" aria-current={path.startsWith('/blog') ? 'page' : undefined}>Blog</a>
+          )}
+          <a href="/videos/" aria-current={path.startsWith('/videos') ? 'page' : undefined}>Videos</a>
+          <button class="theme-toggle" type="button" aria-label="Switch color theme" title="Switch color theme">
+            <svg class="icon-sun" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <circle cx="8" cy="8" r="3.2" fill="currentColor" />
+              <path d="M8 1.2v1.9M8 12.9v1.9M1.2 8h1.9M12.9 8h1.9M3.2 3.2l1.35 1.35M11.45 11.45l1.35 1.35M12.8 3.2l-1.35 1.35M4.55 11.45 3.2 12.8" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" />
+            </svg>
+            <svg class="icon-moon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M13.5 9.7A6 6 0 0 1 6.3 2.5a.55.55 0 0 0-.7-.72A6.5 6.5 0 1 0 14.2 10.4a.55.55 0 0 0-.7-.7Z" fill="currentColor" />
+            </svg>
+          </button>
+        </nav>
+      </div>
+    </header>
+    <main class="shell"><slot /></main>
+    <footer class="site-footer">
+      <div class="shell footer-inner">
+        <span>© {new Date().getFullYear()} Sanjay Panda</span>
+        <div class="footer-links">
+          <a href="https://github.com/pandasanjay" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <a href="https://linkedin.com/in/pandasanjay" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+          <a href="https://www.youtube.com/@sanjaypanda_" target="_blank" rel="noopener noreferrer">YouTube</a>
+          <a href="/rss.xml">RSS</a>
+        </div>
+      </div>
+    </footer>
+    <script>
+      const applyTheme = (theme: 'dark' | 'light') => {
+        document.documentElement.dataset.theme = theme;
+        const meta = document.querySelector<HTMLMetaElement>('meta[name="color-scheme"]');
+        if (meta) meta.content = theme;
+        for (const button of document.querySelectorAll<HTMLButtonElement>('.theme-toggle')) {
+          const nextLabel = theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode';
+          button.setAttribute('aria-label', nextLabel);
+          button.setAttribute('title', nextLabel);
+        }
+      };
+
+      const initialTheme = document.documentElement.dataset.theme === 'light' ? 'light' : 'dark';
+      applyTheme(initialTheme);
+
+      for (const button of document.querySelectorAll<HTMLButtonElement>('.theme-toggle')) {
+        button.addEventListener('click', () => {
+          const next = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
+          applyTheme(next);
+          try {
+            if (next === 'dark') localStorage.removeItem('theme');
+            else localStorage.setItem('theme', 'light');
+          } catch {
+            /* private browsing */
+          }
+        });
+      }
+
+      window.addEventListener('storage', (e) => {
+        if (e.key === 'theme') {
+          applyTheme(e.newValue === 'light' ? 'light' : 'dark');
+        }
+      });
+    </script>
+  </body>
+</html>

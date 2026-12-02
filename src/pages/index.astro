@@ -1,0 +1,183 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import VideoCard from '../components/VideoCard.astro';
+import { byDateDesc, excerpt, formatMonth, isLive, readingTime } from '../lib/content';
+import { getYouTubeVideos, pickFeaturedAndLatest, YOUTUBE_CHANNEL_URL, YOUTUBE_HANDLE } from '../lib/youtube';
+
+const blogPosts = (await getCollection('blog', isLive)).sort(byDateDesc);
+const notes = (await getCollection('notes', isLive)).sort(byDateDesc);
+const hasWriting = blogPosts.length > 0 || notes.length > 0;
+const onlyBlog = blogPosts.length > 0 && notes.length === 0;
+const onlyNotes = notes.length > 0 && blogPosts.length === 0;
+
+const videos = await getYouTubeVideos();
+const { featured, latest } = pickFeaturedAndLatest(videos, 3);
+
+const focusAreas = [
+  {
+    num: '01',
+    title: 'Cloud & Data Platforms',
+    desc: 'Designing streaming pipelines and reliable data foundations on GCP (Dataflow, Apache Beam, AlloyDB).',
+  },
+  {
+    num: '02',
+    title: 'Practical AI Systems',
+    desc: 'Building workflows around LLMs where human review, reliability, and clear boundaries matter.',
+  },
+  {
+    num: '03',
+    title: 'Focus & Engineering Craft',
+    desc: 'Exploring how engineers learn, stay effective without burning out, and turn messy problems into simple systems.',
+  },
+];
+---
+<BaseLayout title="Home">
+  <div class="bento-stack">
+    <!-- Row 1: Intro (7 cols) + Featured YouTube Video (5 cols) -->
+    <section class="bento-row-top" aria-label="Introduction and featured video">
+      <div class="bento-tile bento-tile-lg hero-tile">
+        <div>
+          <h1 class="hero-title">
+            Hi, I'm Sanjay Panda. I build cloud data and AI systems, and share what I'm learning along the way.
+          </h1>
+          <p class="hero-lead">
+            Most of what I write here starts as a rough note from real work — what I tried, what broke, and what actually helped.
+          </p>
+        </div>
+
+        <div class="hero-footer">
+          <div class="hero-actions">
+            {blogPosts.length > 0 && <a class="btn-primary" href="/blog/">Read the blog</a>}
+            <a class={blogPosts.length > 0 ? 'btn-secondary' : 'btn-primary'} href="/notes/">Browse notes</a>
+          </div>
+          <div class="social-inline">
+            <a href="https://github.com/pandasanjay" target="_blank" rel="noopener noreferrer">GitHub</a>
+            <span aria-hidden="true">·</span>
+            <a href="https://linkedin.com/in/pandasanjay" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+            <span aria-hidden="true">·</span>
+            <a href={YOUTUBE_CHANNEL_URL} target="_blank" rel="noopener noreferrer">YouTube</a>
+          </div>
+        </div>
+      </div>
+
+      {featured && (
+        <div class="bento-tile">
+          <div class="spotlight-head">
+            <span class="spotlight-label">● Featured on YouTube</span>
+            <span class="meta">{YOUTUBE_HANDLE}</span>
+          </div>
+          <VideoCard video={featured} priority="high" featured />
+        </div>
+      )}
+    </section>
+
+    <!-- Row 2: 3 Grounded Focus Tiles -->
+    <section class="bento-row-focus" aria-label="What I work on">
+      {focusAreas.map((item) => (
+        <div class="bento-tile">
+          <div class="focus-head">
+            <h2>{item.title}</h2>
+            <span class="focus-num">{item.num}</span>
+          </div>
+          <p class="focus-desc">{item.desc}</p>
+        </div>
+      ))}
+    </section>
+
+    <!-- Row 3: Blog (Full Reads) + Notes (Short Ideas) -->
+    {hasWriting && (
+      <section class="bento-row-writing" aria-label="Writing">
+        {blogPosts.length > 0 && (
+          <div class={`bento-tile bento-tile-lg ${onlyBlog ? 'bento-span-all' : ''}`}>
+            <div class="tile-head">
+              <div>
+                <div class="tile-kicker-blog">Blog · Full Reads</div>
+                <p class="tile-sub">Longer write-ups combining ideas and hands-on lessons.</p>
+              </div>
+              <a class="tile-more" href="/blog/">All posts →</a>
+            </div>
+            <div class="item-stack">
+              {blogPosts.slice(0, 3).map((post) => {
+                const summaryText = post.data.summary ?? excerpt(post.body, 175);
+                const month = formatMonth(post.data.date);
+                return (
+                  <a class="bento-item" href={`/blog/${post.id}/`}>
+                    <div class="item-top">
+                      <span class="meta">
+                        {[month, readingTime(post.body)].filter(Boolean).join(' · ')}
+                      </span>
+                      {post.data.draft && <span class="draft-pill">Local draft</span>}
+                    </div>
+                    <h3 class="item-title">{post.data.title}</h3>
+                    {summaryText && <p class="item-summary">{summaryText}</p>}
+                    {post.data.tags.length > 0 && (
+                      <div class="item-foot">
+                        <div class="tags-row">
+                          {post.data.tags.map((tag) => <span class="tag-pill">#{tag}</span>)}
+                        </div>
+                      </div>
+                    )}
+                  </a>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        {notes.length > 0 && (
+          <div class={`bento-tile bento-tile-lg ${onlyNotes ? 'bento-span-all' : ''}`}>
+            <div class="tile-head">
+              <div>
+                <div class="tile-kicker-notes">Notes · Short Ideas</div>
+                <p class="tile-sub">Quick thoughts, TILs, and snippets.</p>
+              </div>
+              <a class="tile-more" href="/notes/">All notes →</a>
+            </div>
+            <div class="item-stack">
+              {notes.slice(0, 4).map((note) => {
+                const snippet = excerpt(note.body, 130);
+                const month = formatMonth(note.data.date);
+                return (
+                  <a class="bento-item" href={`/notes/${note.id}/`}>
+                    <div class="item-top">
+                      <span class="meta">{month || 'Note'}</span>
+                      {note.data.draft && <span class="draft-pill">Local draft</span>}
+                    </div>
+                    <h3 class="item-title-sm">{note.data.title}</h3>
+                    {snippet && <p class="item-summary">{snippet}</p>}
+                    {note.data.tags.length > 0 && (
+                      <div class="item-foot">
+                        <div class="tags-row">
+                          {note.data.tags.map((tag) => <span class="tag-pill">#{tag}</span>)}
+                        </div>
+                      </div>
+                    )}
+                  </a>
+                );
+              })}
+            </div>
+          </div>
+        )}
+      </section>
+    )}
+
+    <!-- Row 4: Latest from YouTube -->
+    {latest.length > 0 && (
+      <section class="bento-tile bento-tile-lg" aria-label="Latest YouTube videos">
+        <div class="tile-head">
+          <div>
+            <div class="section-label">Latest from YouTube · {YOUTUBE_HANDLE}</div>
+            <p class="tile-sub">Talks and videos on software engineering, focus, and learning.</p>
+          </div>
+          <a class="tile-more" href="/videos/">All videos →</a>
+        </div>
+        <div class="bento-grid-3">
+          {latest.map((video) => (
+            <VideoCard video={video} />
+          ))}
+        </div>
+      </section>
+    )}
+  </div>
+</BaseLayout>

@@ -1,0 +1,7 @@
+---
+import { artifactById } from './artifacts/registry';
+
+const { id } = Astro.props;
+const Artifact = artifactById[(id as keyof typeof artifactById) ?? ''];
+---
+{Artifact && <figure class="artifact bleed"><Artifact /></figure>}

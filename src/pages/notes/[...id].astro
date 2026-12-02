@@ -1,0 +1,63 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { byDateDesc, excerpt, formatDate, isLive, readingTime } from '../../lib/content';
+
+export async function getStaticPaths() {
+  const notes = (await getCollection('notes', isLive)).sort(byDateDesc);
+  return notes.map((note) => ({
+    params: { id: note.id },
+    props: { note },
+  }));
+}
+
+const { note } = Astro.props;
+const { Content } = await render(note);
+const description = excerpt(note.body, 155) || note.data.title;
+const dateLabel = formatDate(note.data.date);
+
+const liveBlogs = (await getCollection('blog', isLive)).sort(byDateDesc);
+const parentBlogs = liveBlogs.filter((post) => post.data.relatedNotes.includes(note.id));
+---
+<BaseLayout title={note.data.title} description={description}>
+  <article class="reading-shell">
+    <a class="back-link" href="/notes/">← Back to Notes</a>
+    <div class="reading-card">
+      <header class="article-head">
+        <div class="article-eyebrow">
+          <span class="eyebrow-note">Short Note</span>
+          {dateLabel && <span>· {dateLabel}</span>}
+          <span>· {readingTime(note.body)}</span>
+          {note.data.draft && <span class="draft-pill">Local draft</span>}
+        </div>
+        <h1>{note.data.title}</h1>
+        {note.data.tags.length > 0 && (
+          <div class="tags-row">
+            {note.data.tags.map((tag) => <span class="tag-pill">#{tag}</span>)}
+          </div>
+        )}
+        {note.data.link && (
+          <p class="summary">
+            Reference: <a href={note.data.link} target="_blank" rel="noopener noreferrer">{note.data.link} ↗</a>
+          </p>
+        )}
+        {note.data.draft && (
+          <p class="draft-note">
+            <strong>Local draft.</strong> Visible in dev only — excluded from production builds and RSS. Remove <code>draft: true</code> when ready.
+          </p>
+        )}
+      </header>
+
+      <div class="prose"><Content /></div>
+
+      {parentBlogs.length > 0 && (
+        <aside class="related-box" aria-label="Full blog posts referencing this note">
+          <span class="section-label">Expanded in the blog</span>
+          {parentBlogs.map((post) => (
+            <a href={`/blog/${post.id}/`}>{post.data.title} →</a>
+          ))}
+        </aside>
+      )}
+    </div>
+  </article>
+</BaseLayout>

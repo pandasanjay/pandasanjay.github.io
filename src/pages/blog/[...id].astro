@@ -1,0 +1,73 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Artifact from '../../components/Artifact.astro';
+import { byDateDesc, excerpt, formatDate, isLive, readingTime, shouldShowToc } from '../../lib/content';
+
+export async function getStaticPaths() {
+  const posts = (await getCollection('blog', isLive)).sort(byDateDesc);
+  return posts.map((post) => ({
+    params: { id: post.id },
+    props: { post },
+  }));
+}
+
+const { post } = Astro.props;
+const { Content, headings } = await render(post);
+const chapters = headings.filter((heading) => heading.depth === 2);
+
+const description = post.data.summary ?? excerpt(post.body, 155);
+const dateLabel = formatDate(post.data.date);
+
+const liveNotes = await getCollection('notes', isLive);
+const relatedNotes = post.data.relatedNotes
+  .map((id) => liveNotes.find((note) => note.id === id))
+  .filter((note): note is NonNullable<typeof note> => Boolean(note));
+---
+<BaseLayout title={post.data.title} description={description}>
+  <article class="reading-shell">
+    <a class="back-link" href="/blog/">← Back to Blog</a>
+    <div class="reading-card">
+      <header class="article-head">
+        <div class="article-eyebrow">
+          <span class="eyebrow-blog">Full Blog</span>
+          {dateLabel && <span>· {dateLabel}</span>}
+          <span>· {readingTime(post.body)}</span>
+          {post.data.draft && <span class="draft-pill">Local draft</span>}
+        </div>
+        <h1>{post.data.title}</h1>
+        {post.data.summary && <p class="summary">{post.data.summary}</p>}
+        {post.data.tags.length > 0 && (
+          <div class="tags-row" style="margin-top: 0.85rem;">
+            {post.data.tags.map((tag) => <span class="tag-pill">#{tag}</span>)}
+          </div>
+        )}
+        {post.data.draft && (
+          <p class="draft-note">
+            <strong>Local draft.</strong> Visible here in dev only — drafts are excluded from production builds and RSS. Remove <code>draft: true</code> when ready.
+          </p>
+        )}
+      </header>
+
+      {relatedNotes.length > 0 && (
+        <aside class="related-box" aria-label="Related short notes">
+          <span class="section-label" style="color: var(--warm);">Related short notes</span>
+          {relatedNotes.map((note) => (
+            <a href={`/notes/${note.id}/`}>{note.data.title} →</a>
+          ))}
+        </aside>
+      )}
+
+      <Artifact id={post.id} />
+
+      {shouldShowToc(chapters) && (
+        <nav class="toc" aria-label="On this page">
+          <span class="section-label">On this page</span>
+          <ol>{chapters.map((heading) => <li><a href={`#${heading.slug}`}>{heading.text}</a></li>)}</ol>
+        </nav>
+      )}
+
+      <div class="prose"><Content /></div>
+    </div>
+  </article>
+</BaseLayout>

@@ -1,0 +1,35 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import VideoCard from '../components/VideoCard.astro';
+import { getYouTubeVideos, YOUTUBE_CHANNEL_URL, YOUTUBE_HANDLE } from '../lib/youtube';
+
+const videos = await getYouTubeVideos();
+const longForm = videos.filter((v) => !v.isShort);
+const shorts = videos.filter((v) => v.isShort);
+const ordered = [...longForm, ...shorts];
+---
+<BaseLayout
+  title="Videos"
+  description="Recent YouTube videos from Sanjay Panda (@sanjaypanda_) on software engineering focus, learning systems, and practical development."
+>
+  <div class="bento-stack">
+    <section class="bento-tile bento-tile-lg page-head-tile">
+      <div>
+        <div class="tile-kicker-notes">{YOUTUBE_HANDLE}</div>
+        <h1>Videos</h1>
+        <p class="page-head-lede">
+          Talks and videos on software engineering, focus, and learning.
+        </p>
+      </div>
+      <a class="btn-secondary" href={YOUTUBE_CHANNEL_URL} target="_blank" rel="noopener noreferrer">
+        Visit YouTube Channel ↗
+      </a>
+    </section>
+
+    <section class="bento-grid-3" aria-label="YouTube videos">
+      {ordered.map((video, index) => (
+        <VideoCard video={video} priority={index === 0 ? 'high' : 'default'} />
+      ))}
+    </section>
+  </div>
+</BaseLayout>

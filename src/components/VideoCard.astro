@@ -1,0 +1,56 @@
+---
+import { formatMonth } from '../lib/content';
+import { formatViews, type YouTubeVideo } from '../lib/youtube';
+
+interface Props {
+  video: YouTubeVideo;
+  priority?: 'high' | 'default';
+  featured?: boolean;
+}
+
+const { video, priority = 'default', featured = false } = Astro.props;
+const viewLabel = formatViews(video.views);
+const monthLabel = video.published ? formatMonth(new Date(video.published)) : '';
+const metaParts = [viewLabel, monthLabel].filter(Boolean).join(' · ');
+---
+<a
+  class={`video-card ${featured ? 'video-card-featured' : ''}`}
+  href={video.url}
+  target="_blank"
+  rel="noopener noreferrer"
+>
+  <div class="video-thumb">
+    {priority === 'high' ? (
+      <img
+        src={video.thumbnail}
+        alt={video.title}
+        width="480"
+        height="360"
+        fetchpriority="high"
+        decoding="async"
+      />
+    ) : (
+      <img
+        src={video.thumbnail}
+        alt={video.title}
+        width="480"
+        height="360"
+        loading="lazy"
+        decoding="async"
+      />
+    )}
+    <span class="video-play" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="currentColor" width="16" height="16">
+        <path d="M8 5.5v13l11-6.5-11-6.5Z" />
+      </svg>
+    </span>
+    {video.isShort && <span class="video-short-tag">Short</span>}
+  </div>
+  <div class="video-body">
+    <h3 class="video-title">{video.title}</h3>
+    <div class="video-meta">
+      <span>{metaParts}</span>
+      <span class="video-cta">Watch ↗</span>
+    </div>
+  </div>
+</a>

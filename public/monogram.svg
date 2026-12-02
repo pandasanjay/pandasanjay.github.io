@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="monogram-title">
+  <title id="monogram-title">SP</title>
+  <rect width="64" height="64" rx="10" fill="#a33b20"/>
+  <path d="M14 47V16h12.2c6.8 0 10.8 3.4 10.8 9.2 0 5.9-4.2 9.5-11.1 9.5H21V47H14Zm7-18.5h4.6c3.1 0 4.8-1.2 4.8-3.4 0-2.2-1.7-3.3-4.8-3.3H21v6.7ZM39.5 47V16h6.9c6.8 0 10.6 3.5 10.6 9.2s-3.8 9.3-10.6 9.3H46V47h-6.5ZM46 28.5h1.4c2.9 0 4.5-1.2 4.5-3.4 0-2.2-1.6-3.3-4.5-3.3H46v6.7Z" fill="#fffdf8" transform="translate(-5 0) scale(.92 1)"/>
+</svg>

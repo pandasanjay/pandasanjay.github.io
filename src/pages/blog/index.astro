@@ -1,0 +1,95 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import EmptyState from '../../components/EmptyState.astro';
+import { byDateDesc, collectTags, excerpt, formatDate, isLive, readingTime } from '../../lib/content';
+
+const posts = (await getCollection('blog', isLive)).sort(byDateDesc);
+const tags = collectTags(posts);
+---
+<BaseLayout
+  title="Blog"
+  description="Full-read engineering posts by Sanjay Panda combining architecture decisions, notes, and hands-on lessons."
+>
+  <div class="bento-stack">
+    <section class="bento-tile bento-tile-lg page-head-tile">
+      <div>
+        <div class="tile-kicker-blog">Full Reads</div>
+        <h1>Blog</h1>
+        <p class="page-head-lede">
+          Longer write-ups combining ideas, decisions, and hands-on lessons.
+        </p>
+      </div>
+    </section>
+
+    {tags.length > 0 && (
+      <div class="chips" role="group" aria-label="Filter blog posts by tag">
+        <button class="chip" type="button" data-tag-filter="all" aria-pressed="true">All · {posts.length}</button>
+        {tags.map(({ tag, count }) => (
+          <button class="chip" type="button" data-tag-filter={tag} aria-pressed="false">#{tag} · {count}</button>
+        ))}
+      </div>
+    )}
+
+    {posts.length > 0 ? (
+      <div class="bento-stack">
+        {posts.map((post) => {
+          const dateLabel = formatDate(post.data.date);
+          const summaryText = post.data.summary ?? excerpt(post.body, 220);
+          const noteCount = post.data.relatedNotes.length;
+          return (
+            <a
+              class="bento-tile bento-tile-lg bento-tile-link blog-card"
+              href={`/blog/${post.id}/`}
+              data-tags={post.data.tags.map((t) => t.toLowerCase()).join(',')}
+            >
+              <div class="item-top">
+                <span class="meta">
+                  {[dateLabel, readingTime(post.body)].filter(Boolean).join(' · ')}
+                </span>
+                {post.data.draft ? (
+                  <span class="draft-pill">Local draft</span>
+                ) : (
+                  <span class="tile-more">Read article →</span>
+                )}
+              </div>
+              <h2 class="item-title">{post.data.title}</h2>
+              {summaryText && <p class="item-summary">{summaryText}</p>}
+              {(post.data.tags.length > 0 || noteCount > 0) && (
+                <div class="item-foot">
+                  <div class="tags-row">
+                    {post.data.tags.map((tag) => <span class="tag-pill">#{tag}</span>)}
+                  </div>
+                  {noteCount > 0 && (
+                    <span class="meta">Connects {noteCount} {noteCount === 1 ? 'note' : 'notes'}</span>
+                  )}
+                </div>
+              )}
+            </a>
+          );
+        })}
+      </div>
+    ) : (
+      <EmptyState label="blog posts" />
+    )}
+  </div>
+
+  {tags.length > 0 && (
+    <script>
+      const buttons = document.querySelectorAll<HTMLButtonElement>('[data-tag-filter]');
+      const cards = document.querySelectorAll<HTMLElement>('.blog-card');
+      for (const btn of buttons) {
+        btn.addEventListener('click', () => {
+          const selected = btn.dataset.tagFilter ?? 'all';
+          for (const other of buttons) {
+            other.setAttribute('aria-pressed', other === btn ? 'true' : 'false');
+          }
+          for (const card of cards) {
+            const cardTags = (card.dataset.tags ?? '').split(',').filter(Boolean);
+            card.style.display = selected === 'all' || cardTags.includes(selected) ? '' : 'none';
+          }
+        });
+      }
+    </script>
+  )}
+</BaseLayout>

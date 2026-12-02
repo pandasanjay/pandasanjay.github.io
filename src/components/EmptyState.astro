@@ -1,0 +1,7 @@
+---
+const { label } = Astro.props;
+---
+<div class="empty-state">
+  <p>Nothing published here yet.</p>
+  {label && <p class="empty-hint">No {label.toLowerCase()} are published yet.</p>}
+</div>

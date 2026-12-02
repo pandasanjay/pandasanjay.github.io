@@ -1,0 +1,88 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import EmptyState from '../../components/EmptyState.astro';
+import { byDateDesc, collectTags, excerpt, formatDate, isLive, readingTime } from '../../lib/content';
+
+const notes = (await getCollection('notes', isLive)).sort(byDateDesc);
+const hasBlogPosts = (await getCollection('blog', isLive)).length > 0;
+const tags = collectTags(notes);
+---
+<BaseLayout
+  title="Notes"
+  description="Short ideas, quick thoughts, TILs, and raw engineering experiences from Sanjay Panda."
+>
+  <div class="bento-stack">
+    <section class="bento-tile bento-tile-lg page-head-tile">
+      <div>
+        <div class="tile-kicker-notes">Short Ideas &amp; Thoughts</div>
+        <h1>Notes</h1>
+        <p class="page-head-lede">
+          Quick thoughts, TILs, and snippets from real work.{hasBlogPosts && (
+            <> Connected ideas sometimes grow into full <a href="/blog/">Blog posts</a>.</>
+          )}
+        </p>
+      </div>
+    </section>
+
+    {tags.length > 0 && (
+      <div class="chips" role="group" aria-label="Filter notes by tag">
+        <button class="chip" type="button" data-tag-filter="all" aria-pressed="true">All · {notes.length}</button>
+        {tags.map(({ tag, count }) => (
+          <button class="chip" type="button" data-tag-filter={tag} aria-pressed="false">#{tag} · {count}</button>
+        ))}
+      </div>
+    )}
+
+    {notes.length > 0 ? (
+      <div class="bento-grid-2">
+        {notes.map((note) => {
+          const dateLabel = formatDate(note.data.date);
+          const snippet = excerpt(note.body, 170);
+          return (
+            <a
+              class="bento-tile bento-tile-link note-card"
+              href={`/notes/${note.id}/`}
+              data-tags={note.data.tags.map((t) => t.toLowerCase()).join(',')}
+            >
+              <div class="item-top">
+                <span class="meta">
+                  {[dateLabel, readingTime(note.body)].filter(Boolean).join(' · ')}
+                </span>
+                {note.data.draft && <span class="draft-pill">Local draft</span>}
+              </div>
+              <h2 class="item-title">{note.data.title}</h2>
+              {snippet && <p class="item-summary">{snippet}</p>}
+              {note.data.tags.length > 0 && (
+                <div class="tags-row">
+                  {note.data.tags.map((tag) => <span class="tag-pill">#{tag}</span>)}
+                </div>
+              )}
+            </a>
+          );
+        })}
+      </div>
+    ) : (
+      <EmptyState label="notes" />
+    )}
+  </div>
+
+  {tags.length > 0 && (
+    <script>
+      const buttons = document.querySelectorAll<HTMLButtonElement>('[data-tag-filter]');
+      const cards = document.querySelectorAll<HTMLElement>('.note-card');
+      for (const btn of buttons) {
+        btn.addEventListener('click', () => {
+          const selected = btn.dataset.tagFilter ?? 'all';
+          for (const other of buttons) {
+            other.setAttribute('aria-pressed', other === btn ? 'true' : 'false');
+          }
+          for (const card of cards) {
+            const cardTags = (card.dataset.tags ?? '').split(',').filter(Boolean);
+            card.style.display = selected === 'all' || cardTags.includes(selected) ? '' : 'none';
+          }
+        });
+      }
+    </script>
+  )}
+</BaseLayout>
