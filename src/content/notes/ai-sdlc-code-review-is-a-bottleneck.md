@@ -1,7 +1,7 @@
 ---
 title: "AI SDLC - Code Review Is a Bottleneck"
 date: 2026-12-01
-tags: []
+tags: [ai-sdlc, code-review, engineering]
 ---
 
 AI speeds up writing code, but it hasn't sped up code review—making review the real bottleneck in an AI-assisted SDLC. The challenge isn't just volume; it's that faster generation is outpacing understanding:

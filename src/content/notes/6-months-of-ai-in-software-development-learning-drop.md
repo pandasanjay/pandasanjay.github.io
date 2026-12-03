@@ -1,7 +1,7 @@
 ---
 title: "6 Months of AI in Software Development — Why Learning Feels Like It's Dropping"
 date: 2026-12-02
-tags: []
+tags: [ai-sdlc, learning, engineering]
 ---
 
 After 6 months of working in an AI-driven SDLC, I've noticed a clear shift in how much I'm actually learning:
@@ -25,7 +25,7 @@ Yes — empirical studies from 2026 closely mirror this experience:
 
 </details>
 
-<details>
+<details class="details-solution">
 <summary>Can we keep learning without sacrificing speed? (1–2 practical options &amp; the bottom line)</summary>
 
 Most generic advice ("just write code manually" or "review every line like before") clashes with real business pressure for faster output. Two realistic ways to adapt without stalling delivery:

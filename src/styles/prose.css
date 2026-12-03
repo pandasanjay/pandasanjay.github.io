@@ -186,6 +186,20 @@
   margin-bottom: 0;
 }
 
+.prose details.details-solution {
+  background: var(--accent-soft);
+  border-color: var(--line-hover);
+  border-left: 3px solid var(--accent);
+}
+
+.prose details.details-solution summary {
+  color: var(--accent);
+}
+
+.prose details.details-solution[open] summary {
+  border-bottom-color: var(--line-hover);
+}
+
 /* Shiki dual themes aligned to dark-first default + light override */
 .astro-code,
 .astro-code span {
