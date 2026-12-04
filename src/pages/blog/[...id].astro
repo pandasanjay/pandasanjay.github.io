@@ -2,6 +2,8 @@
 import { getCollection, render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Artifact from '../../components/Artifact.astro';
+import Comments from '../../components/Comments.astro';
+import { shouldShowComments } from '../../lib/comments';
 import { byDateDesc, excerpt, formatDate, isLive, readingTime, shouldShowToc } from '../../lib/content';
 
 export async function getStaticPaths() {
@@ -69,5 +71,6 @@ const relatedNotes = post.data.relatedNotes
 
       <div class="prose"><Content /></div>
     </div>
+    {shouldShowComments(post.data) && <Comments />}
   </article>
 </BaseLayout>

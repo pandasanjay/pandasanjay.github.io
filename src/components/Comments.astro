@@ -1,0 +1,86 @@
+---
+import { GISCUS_CONFIG, isCommentsConfigured, type GiscusConfig } from '../lib/comments';
+
+interface Props {
+  config?: GiscusConfig;
+}
+
+const { config = GISCUS_CONFIG } = Astro.props;
+const configured = isCommentsConfigured(config);
+---
+{configured && (
+  <section class="comments-card" aria-label="Comments">
+    <header class="comments-head">
+      <span class="section-label">Discussion</span>
+      <p class="comments-hint">Sign in with GitHub to react or leave a comment.</p>
+    </header>
+    <div
+      class="giscus"
+      data-giscus-container
+      data-repo={config.repo}
+      data-repo-id={config.repoId}
+      data-category={config.category}
+      data-category-id={config.categoryId}
+      data-mapping={config.mapping}
+      data-strict={config.strict}
+      data-reactions-enabled={config.reactionsEnabled}
+      data-emit-metadata={config.emitMetadata}
+      data-input-position={config.inputPosition}
+      data-lang={config.lang}
+      data-loading={config.loading}
+    />
+  </section>
+)}
+
+<script>
+  import { getGiscusTheme } from '../lib/comments';
+
+  const container = document.querySelector<HTMLElement>('[data-giscus-container]');
+  if (container && !container.querySelector('script[src*="giscus.app/client.js"]')) {
+    const readSiteTheme = (): 'dark' | 'light' =>
+      document.documentElement.dataset.theme === 'light' ? 'light' : 'dark';
+
+    const script = document.createElement('script');
+    script.src = 'https://giscus.app/client.js';
+    script.async = true;
+    script.crossOrigin = 'anonymous';
+
+    const datasetKeys = [
+      'repo',
+      'repoId',
+      'category',
+      'categoryId',
+      'mapping',
+      'strict',
+      'reactionsEnabled',
+      'emitMetadata',
+      'inputPosition',
+      'lang',
+      'loading',
+    ] as const;
+
+    for (const key of datasetKeys) {
+      const value = container.dataset[key];
+      if (value !== undefined) {
+        script.dataset[key] = value;
+      }
+    }
+    script.dataset.theme = getGiscusTheme(readSiteTheme());
+
+    container.appendChild(script);
+
+    const observer = new MutationObserver(() => {
+      const iframe = container.querySelector<HTMLIFrameElement>('iframe.giscus-frame');
+      if (!iframe?.contentWindow) return;
+      iframe.contentWindow.postMessage(
+        { giscus: { setConfig: { theme: getGiscusTheme(readSiteTheme()) } } },
+        'https://giscus.app',
+      );
+    });
+
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['data-theme'],
+    });
+  }
+</script>

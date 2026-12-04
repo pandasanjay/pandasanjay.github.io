@@ -1,6 +1,8 @@
 ---
 import { getCollection, render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import Comments from '../../components/Comments.astro';
+import { shouldShowComments } from '../../lib/comments';
 import { byDateDesc, excerpt, formatDate, isLive, readingTime } from '../../lib/content';
 
 export async function getStaticPaths() {
@@ -59,5 +61,6 @@ const parentBlogs = liveBlogs.filter((post) => post.data.relatedNotes.includes(n
         </aside>
       )}
     </div>
+    {shouldShowComments(note.data) && <Comments />}
   </article>
 </BaseLayout>

@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { GISCUS_CONFIG, isCommentsConfigured } from '../src/lib/comments.ts';
 
 // Acceptance checks against the dev server (`npm run dev`).
 // Run with `npm run test:acceptance`.
@@ -37,6 +38,11 @@ check('navigation omits About link', !home.body.includes('href="/about/"'));
 check('about route returns 404 while removed', aboutRemoved.status === 404);
 check('notes page renders 200 and lists published notes', notes.status === 200 && notes.body.includes('AI SDLC - Code Review Is a Bottleneck'));
 check('note detail renders prose and full opening paragraph', noteDetail.status === 200 && noteDetail.body.includes('class="prose"') && noteDetail.body.includes("AI speeds up writing code"));
+if (isCommentsConfigured(GISCUS_CONFIG)) {
+  check('note detail renders comments section when configured', noteDetail.body.includes('class="comments-card"') && noteDetail.body.includes('data-giscus-container'));
+} else {
+  check('note detail omits empty comments card until Giscus IDs are configured', !noteDetail.body.includes('class="comments-card"'));
+}
 check('blog page renders 200', blog.status === 200);
 check('videos page renders 200 with YouTube views and decoded titles', videos.status === 200 && videos.body.includes('views') && !videos.body.includes('&amp;amp;'));
 check('rss feed renders 200 with opening paragraph excerpt', rss.status === 200 && rss.body.includes('AI speeds up writing code'));
