@@ -2,6 +2,8 @@
 title: "The AI Code Review Spiral: Losing System Understanding"
 date: 2026-12-04
 tags: [ai-sdlc, code-review, system-design, engineering]
+aiPolished: true
+takeaway: "When engineers prompt AI before understanding the system, PRs spiral into 5+ rounds of AI-fixing-AI comments—turning senior engineers into permanent bottlenecks."
 ---
 
 Working in an AI-driven SDLC, I've started noticing a pattern in my day-to-day reviews—when engineers lean on AI without understanding the system, it kicks off a spiral I'm seeing more often:
@@ -20,8 +22,18 @@ From what I'm seeing, when understanding gets skipped during implementation, eve
 
 Do you face a similar kind of issue in your team? How do you overcome it?
 
-<details>
-<summary>Research &amp; Fact Check (2025–2026 Studies)</summary>
+<div class="explore-divider">Explore Further</div>
+
+<details class="calm-drawer details-fact-check">
+<summary><span class="drawer-left"><span class="drawer-chev" aria-hidden="true">▸</span><span class="drawer-text"><span class="drawer-title">Does the data back this up?</span><span class="drawer-hint">Research &amp; Fact Check · Strongly supported across 5 studies (2025–2026)</span></span></span><span class="drawer-tag"><span class="prov-dot prov-dot--ai" aria-hidden="true"></span>AI-Researched</span></summary>
+
+<div class="verdict-strip"><span class="verdict-label">Verdict</span><span>Core spiral mechanics are strongly backed by 2025–2026 benchmarks; exact "5+ rounds" ping-pong counts remain team-level and anecdotal.</span></div>
+
+<div class="stat-row">
+  <div class="stat-card"><div class="stat-num">-17%</div><div class="stat-desc">Comprehension &amp; debugging score under full AI delegation (Anthropic RCT)</div></div>
+  <div class="stat-card"><div class="stat-num">4.6×</div><div class="stat-desc">Longer review pickup wait; 32.7% vs. 84.4% merge rate (LinearB, 8.1M PRs)</div></div>
+  <div class="stat-card"><div class="stat-num">+56.1%</div><div class="stat-desc">Jump in PR review time across 655 firms using AI agents (Harvard)</div></div>
+</div>
 
 Empirical studies and large-scale engineering benchmarks from 2025–2026 strongly validate the core mechanics of this spiral, with one caveat on exact round counts:
 
@@ -35,8 +47,8 @@ Empirical studies and large-scale engineering benchmarks from 2025–2026 strong
 
 </details>
 
-<details class="details-solution">
-<summary>Potential Solutions &amp; Process Ideas</summary>
+<details class="calm-drawer details-solution">
+<summary><span class="drawer-left"><span class="drawer-chev" aria-hidden="true">▸</span><span class="drawer-text"><span class="drawer-title">What actually helps?</span><span class="drawer-hint">Potential Solutions &amp; Process Ideas · 5 team practices to break the review spiral</span></span></span><span class="drawer-tag"><span class="prov-dot prov-dot--ai" aria-hidden="true"></span>AI-Researched</span></summary>
 
 Practices real engineering teams are using to break the multi-round AI code review spiral:
 

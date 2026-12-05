@@ -2,7 +2,15 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import EmptyState from '../../components/EmptyState.astro';
-import { byDateDesc, collectTags, excerpt, formatDate, isLive, readingTime } from '../../lib/content';
+import {
+  byDateDesc,
+  collectTags,
+  excerpt,
+  formatDate,
+  getNoteProvenance,
+  isLive,
+  readingTime,
+} from '../../lib/content';
 
 const notes = (await getCollection('notes', isLive)).sort(byDateDesc);
 const hasBlogPosts = (await getCollection('blog', isLive)).length > 0;
@@ -18,7 +26,7 @@ const tags = collectTags(notes);
         <div class="tile-kicker-notes">Short Ideas &amp; Thoughts</div>
         <h1>Notes</h1>
         <p class="page-head-lede">
-          Quick thoughts, TILs, and snippets from real work.{hasBlogPosts && (
+          Quick thoughts, TILs, and snippets from real work. Where AI helps polish or research a note, each layer is labeled clearly.{hasBlogPosts && (
             <> Connected ideas sometimes grow into full <a href="/blog/">Blog posts</a>.</>
           )}
         </p>
@@ -38,7 +46,8 @@ const tags = collectTags(notes);
       <div class="bento-grid-2">
         {notes.map((note) => {
           const dateLabel = formatDate(note.data.date);
-          const snippet = excerpt(note.body, 170);
+          const snippet = note.data.takeaway ?? excerpt(note.body, 170);
+          const prov = getNoteProvenance(note);
           return (
             <a
               class="bento-tile bento-tile-link note-card"
@@ -58,6 +67,36 @@ const tags = collectTags(notes);
                   {note.data.tags.map((tag) => <span class="tag-pill">#{tag}</span>)}
                 </div>
               )}
+              <div class="note-prov-row" aria-label="Note sections">
+                {prov.isPureHuman ? (
+                  <span class="note-prov-pill note-prov-pill--human">
+                    <span class="prov-dot prov-dot--human" aria-hidden="true"></span>Human-Written
+                  </span>
+                ) : (
+                  <>
+                    {prov.hasRaw && (
+                      <span class="note-prov-pill note-prov-pill--human">
+                        <span class="prov-dot prov-dot--human" aria-hidden="true"></span>Raw
+                      </span>
+                    )}
+                    {prov.isAiPolished && (
+                      <span class="note-prov-pill note-prov-pill--ai">
+                        <span class="prov-dot prov-dot--ai" aria-hidden="true"></span>AI-Polished
+                      </span>
+                    )}
+                    {prov.hasFactCheck && (
+                      <span class="note-prov-pill">
+                        <span class="prov-dot prov-dot--ai" aria-hidden="true"></span>Fact-Check
+                      </span>
+                    )}
+                    {prov.hasSolutions && (
+                      <span class="note-prov-pill">
+                        <span class="prov-dot prov-dot--ai" aria-hidden="true"></span>Solutions
+                      </span>
+                    )}
+                  </>
+                )}
+              </div>
             </a>
           );
         })}

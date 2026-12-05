@@ -3,27 +3,57 @@ import { getCollection, render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Comments from '../../components/Comments.astro';
 import { shouldShowComments } from '../../lib/comments';
-import { byDateDesc, excerpt, formatDate, isLive, readingTime } from '../../lib/content';
+import {
+  byDateDesc,
+  excerpt,
+  formatDate,
+  getNoteProvenance,
+  getRelatedNotes,
+  isLive,
+  readingTime,
+} from '../../lib/content';
 
 export async function getStaticPaths() {
   const notes = (await getCollection('notes', isLive)).sort(byDateDesc);
   return notes.map((note) => ({
     params: { id: note.id },
-    props: { note },
+    props: { note, allNotes: notes },
   }));
 }
 
-const { note } = Astro.props;
+const { note, allNotes } = Astro.props;
 const { Content } = await render(note);
-const description = excerpt(note.body, 155) || note.data.title;
+const description = note.data.takeaway || excerpt(note.body, 155) || note.data.title;
 const dateLabel = formatDate(note.data.date);
+const provenance = getNoteProvenance(note);
+
+const rawParagraphs = (note.data.rawNote ?? '')
+  .trim()
+  .split(/\n\s*\n/)
+  .map((p) => p.trim())
+  .filter(Boolean);
+
+const relatedNotes = getRelatedNotes(note, allNotes, 2);
 
 const liveBlogs = (await getCollection('blog', isLive)).sort(byDateDesc);
 const parentBlogs = liveBlogs.filter((post) => post.data.relatedNotes.includes(note.id));
 ---
 <BaseLayout title={note.data.title} description={description}>
   <article class="reading-shell">
-    <a class="back-link" href="/notes/">← Back to Notes</a>
+    <div class="detail-topbar">
+      <a class="back-link" href="/notes/">← Back to Notes</a>
+      {provenance.hasAnyAi && (
+        <div class="voice-legend" aria-label="Content origin legend">
+          <span class="voice-legend-item">
+            <span class="prov-dot prov-dot--human" aria-hidden="true"></span>Human
+          </span>
+          <span class="voice-legend-item">
+            <span class="prov-dot prov-dot--ai" aria-hidden="true"></span>AI-Assisted
+          </span>
+        </div>
+      )}
+    </div>
+
     <div class="reading-card">
       <header class="article-head">
         <div class="article-eyebrow">
@@ -50,7 +80,75 @@ const parentBlogs = liveBlogs.filter((post) => post.data.relatedNotes.includes(n
         )}
       </header>
 
-      <div class="prose"><Content /></div>
+      {note.data.takeaway && (
+        <div class="tldr-box">
+          <div class="tldr-label">Core Takeaway</div>
+          <p class="tldr-text">{note.data.takeaway}</p>
+        </div>
+      )}
+
+      {provenance.isAiPolished && provenance.hasRaw ? (
+        <div class="prov-bar">
+          <div class="lens-switch" role="tablist" aria-label="Note version">
+            <button
+              id="tab-polished"
+              type="button"
+              role="tab"
+              aria-selected="true"
+              aria-controls="panel-polished"
+              class="lens-tab lens-tab--ai"
+              data-lens-tab="polished"
+            >
+              <span class="prov-dot prov-dot--ai" aria-hidden="true"></span>
+              AI-Polished
+            </button>
+            <button
+              id="tab-raw"
+              type="button"
+              role="tab"
+              aria-selected="false"
+              aria-controls="panel-raw"
+              class="lens-tab lens-tab--human"
+              data-lens-tab="raw"
+            >
+              <span class="prov-dot prov-dot--human" aria-hidden="true"></span>
+              Original Raw
+            </button>
+          </div>
+          <span class="lens-caption" data-lens-caption>
+            Structured from the author's raw note
+          </span>
+        </div>
+      ) : provenance.isAiPolished ? (
+        <div class="prov-bar">
+          <span class="static-prov">
+            <span class="prov-dot prov-dot--ai" aria-hidden="true"></span>
+            AI-Polished
+          </span>
+        </div>
+      ) : null}
+
+      <div class="note-body-shell" data-lens="polished">
+        {provenance.hasRaw && (
+          <section
+            id="panel-raw"
+            class="raw-surface"
+            role="tabpanel"
+            aria-labelledby="tab-raw"
+            hidden
+          >
+            <div class="raw-surface-head">
+              <span>Author's unedited rough draft</span>
+              <span>Human · Raw</span>
+            </div>
+            <div class="raw-prose">
+              {rawParagraphs.map((paragraph) => <p>{paragraph}</p>)}
+            </div>
+          </section>
+        )}
+
+        <div id="panel-polished" class="prose"><Content /></div>
+      </div>
 
       {parentBlogs.length > 0 && (
         <aside class="related-box" aria-label="Full blog posts referencing this note">
@@ -61,6 +159,86 @@ const parentBlogs = liveBlogs.filter((post) => post.data.relatedNotes.includes(n
         </aside>
       )}
     </div>
+
+    {relatedNotes.length > 0 && (
+      <section class="related-notes-card" aria-label="Related notes">
+        <div class="related-notes-head">
+          <div>
+            <div class="tile-kicker-notes">Related Notes</div>
+            <p class="tile-sub">Connected thoughts and companion notes.</p>
+          </div>
+          <a class="tile-more" href="/notes/">All notes →</a>
+        </div>
+        <div class="related-notes-grid">
+          {relatedNotes.map((related) => {
+            const relDate = formatDate(related.data.date);
+            const relProv = getNoteProvenance(related);
+            const relSnippet = related.data.takeaway ?? excerpt(related.body, 130);
+            return (
+              <a class="related-note-item" href={`/notes/${related.id}/`}>
+                <div class="related-note-meta">
+                  <span>{[relDate, readingTime(related.body)].filter(Boolean).join(' · ')}</span>
+                  <span
+                    class={`prov-dot ${relProv.hasAnyAi ? 'prov-dot--ai' : 'prov-dot--human'}`}
+                    title={relProv.hasAnyAi ? 'AI-assisted sections included' : 'Human-written'}
+                    aria-hidden="true"
+                  ></span>
+                </div>
+                <div class="related-note-title">{related.data.title}</div>
+                {relSnippet && <p class="related-note-excerpt">{relSnippet}</p>}
+                {related.data.tags.length > 0 && (
+                  <div class="tags-row">
+                    {related.data.tags.slice(0, 3).map((tag) => (
+                      <span class="tag-pill">#{tag}</span>
+                    ))}
+                  </div>
+                )}
+              </a>
+            );
+          })}
+        </div>
+      </section>
+    )}
+
     {shouldShowComments(note.data) && <Comments />}
   </article>
+
+  {provenance.isAiPolished && provenance.hasRaw && (
+    <script>
+      const shell = document.querySelector<HTMLElement>('.note-body-shell');
+      const rawPanel = document.getElementById('panel-raw');
+      const caption = document.querySelector<HTMLElement>('[data-lens-caption]');
+      const tabs = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-lens-tab]'));
+
+      function selectLens(lens: 'polished' | 'raw') {
+        if (!shell || !rawPanel) return;
+        const isRaw = lens === 'raw';
+        shell.dataset.lens = lens;
+        rawPanel.hidden = !isRaw;
+        for (const tab of tabs) {
+          tab.setAttribute('aria-selected', String(tab.dataset.lensTab === lens));
+        }
+        if (caption) {
+          caption.textContent = isRaw
+            ? 'Unedited raw thoughts written by the author'
+            : "Structured from the author's raw note";
+        }
+      }
+
+      for (const tab of tabs) {
+        tab.addEventListener('click', () => {
+          const lens = tab.dataset.lensTab === 'raw' ? 'raw' : 'polished';
+          selectLens(lens);
+        });
+        tab.addEventListener('keydown', (event) => {
+          if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+          event.preventDefault();
+          const next = tab.dataset.lensTab === 'raw' ? 'polished' : 'raw';
+          selectLens(next);
+          const nextBtn = tabs.find((t) => t.dataset.lensTab === next);
+          nextBtn?.focus();
+        });
+      }
+    </script>
+  )}
 </BaseLayout>

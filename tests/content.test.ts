@@ -6,6 +6,8 @@ import {
   excerpt,
   formatDate,
   formatMonth,
+  getNoteProvenance,
+  getRelatedNotes,
   readingTime,
   shouldShowToc,
 } from '../src/lib/content.ts';
@@ -64,4 +66,73 @@ test('collectTags normalizes and counts tags cleanly', () => {
     { tag: 'dataflow', count: 2 },
     { tag: 'gcp', count: 1 },
   ]);
+});
+
+test('excerpt strips multi-paragraph details blocks and explore dividers completely', () => {
+  const body = [
+    'Opening polished paragraph.',
+    '',
+    '<div class="explore-divider">Explore Further</div>',
+    '',
+    '<details class="calm-drawer details-fact-check">',
+    '<summary>Does the data back this up?</summary>',
+    '',
+    'First hidden paragraph inside details.',
+    '',
+    'Second hidden paragraph inside details.',
+    '</details>',
+  ].join('\n');
+  assert.equal(excerpt(body), 'Opening polished paragraph.');
+});
+
+test('readingTime ignores collapsed details appendices', () => {
+  const appendix = Array.from({ length: 600 }, () => 'study').join(' ');
+  const body = `Short primary note.\n\n<details class="calm-drawer">\n<summary>Research</summary>\n\n${appendix}\n</details>`;
+  assert.equal(readingTime(body), '1 min read');
+});
+
+test('getNoteProvenance detects full, partial AI, and pure human notes accurately', () => {
+  const full = getNoteProvenance({
+    id: 'full',
+    data: { aiPolished: true, rawNote: 'raw human draft' },
+    body: '<details class="calm-drawer details-fact-check"><summary>Check</summary></details><details class="calm-drawer details-solution"><summary>Fix</summary></details>',
+  });
+  assert.deepEqual(full, {
+    hasRaw: true,
+    isAiPolished: true,
+    hasFactCheck: true,
+    hasSolutions: true,
+    hasAnyAi: true,
+    isPureHuman: false,
+  });
+
+  const existing = getNoteProvenance({
+    id: 'existing',
+    data: { aiPolished: true },
+    body: '<details class="calm-drawer details-fact-check"><summary>Check</summary></details>',
+  });
+  assert.equal(existing.hasRaw, false);
+  assert.equal(existing.isAiPolished, true);
+  assert.equal(existing.hasFactCheck, true);
+  assert.equal(existing.hasSolutions, false);
+  assert.equal(existing.isPureHuman, false);
+
+  const human = getNoteProvenance({
+    id: 'human',
+    data: {},
+    body: 'Pure human note.',
+  });
+  assert.equal(human.hasAnyAi, false);
+  assert.equal(human.isPureHuman, true);
+});
+
+test('getRelatedNotes honors explicit links first, then ranks by shared tags and recency', () => {
+  const notes = [
+    { id: 'current', data: { date: new Date('2026-12-04'), tags: ['ai-sdlc', 'code-review'], relatedNotes: ['pinned'] } },
+    { id: 'pinned', data: { date: new Date('2026-11-01'), tags: ['other'] } },
+    { id: 'best-tag', data: { date: new Date('2026-12-01'), tags: ['ai-sdlc', 'code-review'] } },
+    { id: 'one-tag', data: { date: new Date('2026-12-03'), tags: ['ai-sdlc'] } },
+  ];
+  const related = getRelatedNotes(notes[0], notes, 2);
+  assert.deepEqual(related.map((n) => n.id), ['pinned', 'best-tag']);
 });

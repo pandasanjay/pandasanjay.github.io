@@ -84,6 +84,12 @@ const content =
 title: "${safeTitle}"
 date: ${today}
 ${draftLine}tags: []
+# takeaway: "One-sentence core insight shown at the top of the note."
+# aiPolished: true
+# rawNote: |
+#   Paste your unedited rough draft here so readers can toggle between
+#   the AI-Polished version and your Original Raw note.
+# relatedNotes: []
 ---
 
 <!-- Write a short thought, idea, or experience — two sentences is plenty. -->

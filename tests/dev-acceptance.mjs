@@ -38,6 +38,24 @@ check('navigation omits About link', !home.body.includes('href="/about/"'));
 check('about route returns 404 while removed', aboutRemoved.status === 404);
 check('notes page renders 200 and lists published notes', notes.status === 200 && notes.body.includes('AI SDLC - Code Review Is a Bottleneck'));
 check('note detail renders prose and full opening paragraph', noteDetail.status === 200 && noteDetail.body.includes('class="prose"') && noteDetail.body.includes("AI speeds up writing code"));
+check(
+  'note detail renders Core Takeaway, AI-Polished provenance, and Explore Further drawers',
+  noteDetail.body.includes('class="tldr-box"') &&
+    noteDetail.body.includes('AI-Polished') &&
+    noteDetail.body.includes('details-fact-check') &&
+    noteDetail.body.includes('details-solution') &&
+    noteDetail.body.includes('AI-Researched'),
+);
+check(
+  'note detail renders Related Notes section below the note',
+  noteDetail.body.includes('class="related-notes-card"') &&
+    noteDetail.body.includes('Related Notes'),
+);
+check(
+  'notes index renders conditional provenance pills',
+  notes.body.includes('class="note-prov-row"') &&
+    notes.body.includes('AI-Polished'),
+);
 if (isCommentsConfigured(GISCUS_CONFIG)) {
   check('note detail renders comments section when configured', noteDetail.body.includes('class="comments-card"') && noteDetail.body.includes('data-giscus-container'));
 } else {

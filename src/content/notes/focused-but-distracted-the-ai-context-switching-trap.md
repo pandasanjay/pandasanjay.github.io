@@ -2,6 +2,8 @@
 title: "Focused but Distracted: The AI Context-Switching Trap"
 date: 2026-12-03
 tags: [ai-sdlc, focus, context-switching, engineering]
+aiPolished: true
+takeaway: "Orchestrating parallel AI agents feels productive in the moment, but constant check-ins create a fragmented, exhausting context-switching loop."
 ---
 
 I've been using an agent-first SDLC for about six months. While AI has made me more productive, it's also left me feeling more fragmented—instead of deep focus on a single problem, I'm constantly context-switching between high-level direction, design validation, code review, and story creation:
@@ -13,8 +15,18 @@ I've been using an agent-first SDLC for about six months. While AI has made me m
 
 It's this weird state of being "focused" on the destination but "distracted" by the constant course corrections required to guide the AI. I'm wondering if this is the new normal for software engineering: is this what deep work looks like in the AI era, or is there a better way to stay grounded?
 
-<details>
-<summary>Research &amp; Fact Check (June–December 2026)</summary>
+<div class="explore-divider">Explore Further</div>
+
+<details class="calm-drawer details-fact-check">
+<summary><span class="drawer-left"><span class="drawer-chev" aria-hidden="true">▸</span><span class="drawer-text"><span class="drawer-title">Does the data back this up?</span><span class="drawer-hint">Research &amp; Fact Check · Backed by 3 studies (June–December 2026)</span></span></span><span class="drawer-tag"><span class="prov-dot prov-dot--ai" aria-hidden="true"></span>AI-Researched</span></summary>
+
+<div class="verdict-strip"><span class="verdict-label">Verdict</span><span>Recent surveys, cognitive-load labs, and firm-level data all point to higher mental fatigue and supervisory overhead under daily AI use.</span></div>
+
+<div class="stat-row">
+  <div class="stat-card"><div class="stat-num">+11.2%</div><div class="stat-desc">Higher objective cognitive workload during AI code comprehension (White et al.)</div></div>
+  <div class="stat-card"><div class="stat-num">~22%</div><div class="stat-desc">Developers happy in their roles despite ~73% daily AI use (Stack Overflow 2026)</div></div>
+  <div class="stat-card"><div class="stat-num">+56.1%</div><div class="stat-desc">Rise in PR review time with flat resolved Jira issues (Harvard, 655 firms)</div></div>
+</div>
 
 Recent empirical studies on software engineers and engineering teams point to the same pattern:
 - **From builders to "managers of agents":** Among 30,000+ developers surveyed globally, **~73%** use AI daily (nearly a third for 4+ hours/day), yet only **~22%** reported being happy in their roles and **45.1%** felt complacent—with burnout and tech fatigue cited as leading drivers. — <a href="https://survey.stackoverflow.co/2026" target="_blank" rel="noopener noreferrer">Stack Overflow 2026 Developer Survey (Oct 2026)</a> (<a href="https://stackoverflow.blog/2026/10/06/the-results-of-the-2026-developer-survey-are-here/" target="_blank" rel="noopener noreferrer">summary post</a>)
@@ -23,8 +35,8 @@ Recent empirical studies on software engineers and engineering teams point to th
 
 </details>
 
-<details class="details-solution">
-<summary>Potential Solutions &amp; Process Ideas</summary>
+<details class="calm-drawer details-solution">
+<summary><span class="drawer-left"><span class="drawer-chev" aria-hidden="true">▸</span><span class="drawer-text"><span class="drawer-title">What actually helps?</span><span class="drawer-hint">Potential Solutions &amp; Process Ideas · 5 practices to reduce AI context switching</span></span></span><span class="drawer-tag"><span class="prov-dot prov-dot--ai" aria-hidden="true"></span>AI-Researched</span></summary>
 
 Practices teams and engineers are testing to reduce AI-driven context switching:
 

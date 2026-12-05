@@ -2,6 +2,8 @@
 title: "AI SDLC - Code Review Is a Bottleneck"
 date: 2026-12-01
 tags: [ai-sdlc, code-review, engineering]
+aiPolished: true
+takeaway: "AI has accelerated code generation but not code review—turning review into the real bottleneck as output outpaces system understanding."
 ---
 
 AI speeds up writing code, but it hasn't sped up code review—making review the real bottleneck in an AI-assisted SDLC. The challenge isn't just volume; it's that faster generation is outpacing understanding:
@@ -13,8 +15,18 @@ AI speeds up writing code, but it hasn't sped up code review—making review the
 
 Adapting AI into the SDLC takes time and a mindset shift—learning how to work with it deliberately rather than fighting it, so speed doesn't come at the cost of system clarity. I keep seeing teams ship complex products seemingly overnight, yet every blog and post I read echoes the exact same challenges I'm facing. It makes me curious: what mindset and processes do those teams actually use to pull that off at that speed?
 
-<details>
-<summary>Research &amp; Fact Check (2025–2026 Studies &amp; Team Stories)</summary>
+<div class="explore-divider">Explore Further</div>
+
+<details class="calm-drawer details-fact-check">
+<summary><span class="drawer-left"><span class="drawer-chev" aria-hidden="true">▸</span><span class="drawer-text"><span class="drawer-title">Does the data back this up?</span><span class="drawer-hint">Research &amp; Fact Check · Backed by 5 studies &amp; team reports (2025–2026)</span></span></span><span class="drawer-tag"><span class="prov-dot prov-dot--ai" aria-hidden="true"></span>AI-Researched</span></summary>
+
+<div class="verdict-strip"><span class="verdict-label">Verdict</span><span>Multiple 2025–2026 benchmarks and team reports confirm review volume, wait time, and cognitive load are rising faster than shipped value.</span></div>
+
+<div class="stat-row">
+  <div class="stat-card"><div class="stat-num">+56.1%</div><div class="stat-desc">Jump in PR review time vs. +35.7% PR volume (Harvard/Jellyfish, 655 firms)</div></div>
+  <div class="stat-card"><div class="stat-num">4.6×</div><div class="stat-desc">Longer review pickup wait on AI PRs (LinearB, 8.1M PRs)</div></div>
+  <div class="stat-card"><div class="stat-num">~1.7×</div><div class="stat-desc">More issues and 75% more logic errors per AI PR (CodeRabbit, 470 PRs)</div></div>
+</div>
 
 - **Review becomes the real bottleneck (Fin team story + Harvard/LinearB data):** After pushing AI automation in 2025, <a href="https://ideas.fin.ai/p/from-ai-code-review-to-pr-approval" target="_blank" rel="noopener noreferrer">Fin (Intercom)</a> reported larger, noisier PRs turning code review into the primary bottleneck for senior engineers—mirroring <a href="https://fion.ac/jellyfish.pdf" target="_blank" rel="noopener noreferrer">Harvard/Jellyfish's 655-firm study</a> (**+35.7%** PRs vs. **+56.1%** PR review time) and <a href="https://linearb.io/resources/software-engineering-benchmarks-report" target="_blank" rel="noopener noreferrer">LinearB's 8.1M-PR benchmark</a> (**4.6× longer** pickup wait; **32.7%** vs. **84.4%** 30-day merge rate).
 - **Reviewers carry the missing mental model (Meta / HN + Anthropic):** Prompted by a Meta engineer describing AI-authored work as a *"black box"*, <a href="https://news.ycombinator.com/item?id=50151036" target="_blank" rel="noopener noreferrer">767 comments on Ask HN</a> echoed reviewers having to reverse-engineer intent—backed by <a href="https://arxiv.org/abs/2601.20245" target="_blank" rel="noopener noreferrer">Anthropic's RCT</a> showing **17% lower** comprehension and debugging scores under full AI delegation.
@@ -24,8 +36,8 @@ Adapting AI into the SDLC takes time and a mindset shift—learning how to work 
 
 </details>
 
-<details class="details-solution">
-<summary>Potential Solutions &amp; Process Ideas</summary>
+<details class="calm-drawer details-solution">
+<summary><span class="drawer-left"><span class="drawer-chev" aria-hidden="true">▸</span><span class="drawer-text"><span class="drawer-title">What actually helps?</span><span class="drawer-hint">Potential Solutions &amp; Process Ideas · 5 practices reported by engineering teams</span></span></span><span class="drawer-tag"><span class="prov-dot prov-dot--ai" aria-hidden="true"></span>AI-Researched</span></summary>
 
 Practices recently reported by engineering teams to clear the review bottleneck without sacrificing system clarity:
 

@@ -35,7 +35,17 @@ tags: [dataflow]
 ---
 ```
 
-Optional fields: `draft: true`, `link: "https://..."` (if the note reacts to an external article or repo).
+Optional fields:
+- `draft: true` — Dev-only draft, excluded from production builds and RSS.
+- `link: "https://..."` — If the note reacts to an external article or repo.
+- `takeaway: "..."` — One-sentence Core Takeaway callout shown above the note body and used on cards.
+- `aiPolished: true` — Labels the main body as AI-cleaned and structured from the author's thoughts.
+- `rawNote: |` — Multi-line unedited raw human draft; enables the in-place **`AI-Polished` | `Original Raw`** lens switcher on the Note Details page.
+- `relatedNotes: [slug]` — Optional companion note slugs; remaining Related Notes slots are filled automatically by shared tags.
+
+#### Explore Further drawers (Fact Check & Solutions)
+
+For AI-researched studies and solutions below the primary note body, use `<div class="explore-divider">Explore Further</div>` followed by `<details class="calm-drawer details-fact-check">` and `<details class="calm-drawer details-solution">` (with optional `.verdict-strip` and `.stat-row` cards inside Fact Check). Keep `<summary>` on a single line using `<span>` tags and leave blank lines around Markdown lists inside `<details>`.
 
 ### Blog (`src/content/blog/*.md`)
 
@@ -60,4 +70,4 @@ You do not need to update YouTube videos manually. At build time, `src/lib/youtu
 - Never invent details, alternatives, outcomes or lessons.
 - No client names, internal metrics, team sizes, stakeholder titles, contract terms, timelines or projected figures.
 - Current-client work requires outside-work/IP clearance before publication.
-- Human writing only; AI may help with questions, critique and proofreading.
+- Be truthful about provenance: raw ideas come from real experience; whenever AI polishes prose or researches studies/solutions, mark it explicitly with `aiPolished`, `rawNote`, and `AI-Researched` drawers.

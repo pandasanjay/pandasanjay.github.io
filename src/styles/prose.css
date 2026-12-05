@@ -200,6 +200,374 @@
   border-bottom-color: var(--line-hover);
 }
 
+/* ==========================================================================
+   NOTE PROVENANCE — 2-Voice (Human vs AI-Assisted), Takeaway, Lens Switcher,
+   and Question-Driven Monochrome Explore Further Drawers
+   ========================================================================== */
+
+.detail-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  margin-bottom: 1rem;
+}
+
+.detail-topbar .back-link {
+  margin-bottom: 0;
+}
+
+.voice-legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.85rem;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+
+.voice-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.38rem;
+}
+
+.prov-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.prov-dot--human { background: var(--warm); }
+.prov-dot--ai { background: var(--ai); }
+
+/* Core Takeaway (TL;DR) */
+.tldr-box {
+  margin: 0 0 1.4rem;
+  padding: 0.85rem 1.05rem;
+  border-radius: var(--radius-inner);
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  max-width: var(--reading);
+}
+
+.tldr-label {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 0.3rem;
+}
+
+.tldr-text {
+  font-size: 0.92rem;
+  line-height: 1.58;
+  color: var(--ink);
+  margin: 0;
+}
+
+/* Single-Line Provenance Bar & In-Place Lens Switcher */
+.prov-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  padding-bottom: 0.85rem;
+  margin-bottom: 1.25rem;
+  border-bottom: 1px solid var(--line);
+  max-width: var(--reading);
+}
+
+.lens-switch {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  gap: 2px;
+}
+
+.lens-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-family: var(--font-mono);
+  font-size: 0.73rem;
+  font-weight: 500;
+  padding: 0.28rem 0.78rem;
+  border-radius: 999px;
+  color: var(--muted);
+  background: transparent;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: color var(--motion-fast) ease-out,
+    background-color var(--motion-fast) ease-out,
+    border-color var(--motion-fast) ease-out;
+}
+
+.lens-tab:hover {
+  color: var(--ink);
+}
+
+.lens-tab[aria-selected="true"].lens-tab--ai {
+  background: var(--surface);
+  color: var(--ink);
+  border-color: var(--ai-line);
+}
+
+.lens-tab[aria-selected="true"].lens-tab--human {
+  background: var(--surface);
+  color: var(--ink);
+  border-color: var(--warm-line);
+}
+
+.lens-caption {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--subtle);
+}
+
+.static-prov {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--ai);
+  font-weight: 600;
+}
+
+/* In-Place Raw Human Surface */
+.raw-surface {
+  max-width: var(--reading);
+  padding: 1.1rem 1.25rem;
+  border-radius: var(--radius-inner);
+  background: var(--warm-soft);
+  border: 1px dashed var(--warm-line);
+  margin-bottom: 1.25rem;
+}
+
+.raw-surface-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--warm);
+  margin-bottom: 0.75rem;
+}
+
+.raw-prose p {
+  font-size: 0.9rem;
+  line-height: 1.7;
+  color: var(--ink);
+  margin: 0 0 0.85rem;
+  white-space: pre-line;
+}
+
+.raw-prose p:last-child {
+  margin-bottom: 0;
+}
+
+/* Swap only polished prose out when lens is "raw", keeping Explore Further visible */
+.note-body-shell[data-lens="raw"] .prose > :not(.explore-divider):not(.calm-drawer) {
+  display: none;
+}
+
+/* Explore Further Section Divider */
+.prose .explore-divider {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 1.85rem 0 0.9rem;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--subtle);
+}
+
+.prose .explore-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--line);
+}
+
+/* Calm Monochrome Drawers (Question-Driven Fact Check & Solutions) */
+.prose details.calm-drawer {
+  margin: 0.75rem 0;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-left: 1px solid var(--line);
+  border-radius: var(--radius-inner);
+  padding: 0.9rem 1.05rem;
+  transition: border-color var(--motion-fast) ease-out,
+    background-color var(--motion-fast) ease-out;
+}
+
+.prose details.calm-drawer:hover {
+  border-color: var(--line-strong);
+  background: var(--surface-hover);
+}
+
+.prose details.calm-drawer[open]:hover {
+  background: var(--surface-2);
+}
+
+.prose details.calm-drawer > summary {
+  list-style: none;
+  margin-left: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  color: var(--ink);
+  user-select: none;
+}
+
+.prose details.calm-drawer > summary::-webkit-details-marker {
+  display: none;
+}
+
+.prose details.calm-drawer[open] > summary {
+  margin-bottom: 0.9rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.prose .drawer-left {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  min-width: 0;
+}
+
+.prose .drawer-chev {
+  display: inline-flex;
+  color: var(--muted);
+  margin-top: 0.1rem;
+  transition: transform var(--motion-fast) ease-out;
+  flex-shrink: 0;
+}
+
+.prose details.calm-drawer[open] .drawer-chev {
+  transform: rotate(90deg);
+}
+
+.prose .drawer-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.14rem;
+  min-width: 0;
+}
+
+.prose .drawer-title {
+  font-size: 0.92rem;
+  font-weight: 500;
+  color: var(--ink);
+  line-height: 1.35;
+}
+
+.prose .drawer-hint {
+  font-size: 0.76rem;
+  font-weight: 400;
+  color: var(--subtle);
+  line-height: 1.4;
+}
+
+.prose .drawer-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-family: var(--font-mono);
+  font-size: 0.69rem;
+  font-weight: 500;
+  color: var(--muted);
+  padding: 0.18rem 0.52rem;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* Verdict & Key Stats inside Fact Check */
+.prose .verdict-strip {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+  padding: 0.68rem 0.9rem;
+  border-radius: var(--radius-small);
+  background: var(--ai-soft);
+  border: 1px solid var(--ai-line);
+  margin: 0 0 0.95rem;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  color: var(--ink);
+}
+
+.prose .verdict-label {
+  font-family: var(--font-mono);
+  font-size: 0.69rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--ai);
+  white-space: nowrap;
+}
+
+.prose .stat-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.55rem;
+  margin: 0 0 1rem;
+}
+
+@media (max-width: 580px) {
+  .prose .stat-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+.prose .stat-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-small);
+  padding: 0.62rem 0.78rem;
+}
+
+.prose .stat-num {
+  font-family: var(--font-mono);
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--ai);
+  line-height: 1.25;
+}
+
+.prose .stat-desc {
+  font-size: 0.73rem;
+  line-height: 1.4;
+  color: var(--muted);
+  margin-top: 0.18rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lens-tab,
+  .prose details.calm-drawer,
+  .prose .drawer-chev {
+    transition: none;
+  }
+}
+
 /* Shiki dual themes aligned to dark-first default + light override */
 .astro-code,
 .astro-code span {

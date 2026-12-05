@@ -11,6 +11,10 @@ const notes = defineCollection({
     comments: z.boolean().default(true),
     tags: z.array(z.string()).default([]),
     link: z.url().optional(),
+    takeaway: z.string().optional(),
+    aiPolished: z.boolean().default(false),
+    rawNote: z.string().optional(),
+    relatedNotes: z.array(z.string()).default([]),
   }),
 });
 

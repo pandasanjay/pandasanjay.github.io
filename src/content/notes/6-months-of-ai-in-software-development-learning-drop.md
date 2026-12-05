@@ -2,6 +2,8 @@
 title: "6 Months of AI in Software Development — Why Learning Feels Like It's Dropping"
 date: 2026-12-02
 tags: [ai-sdlc, learning, engineering]
+aiPolished: true
+takeaway: "Full AI delegation speeds up delivery, but staying high-level by default exercises the deep-understanding muscle less—making learning feel like it's dropping."
 ---
 
 After 6 months of working in an AI-driven SDLC, I've noticed a clear shift in how much I'm actually learning:
@@ -14,8 +16,18 @@ After 6 months of working in an AI-driven SDLC, I've noticed a clear shift in ho
 
 Is it just me, or is the whole industry going to face this?
 
-<details>
-<summary>Fact check: Is this the general industry experience? (Research & Studies)</summary>
+<div class="explore-divider">Explore Further</div>
+
+<details class="calm-drawer details-fact-check">
+<summary><span class="drawer-left"><span class="drawer-chev" aria-hidden="true">▸</span><span class="drawer-text"><span class="drawer-title">Does the data back this up?</span><span class="drawer-hint">Research &amp; Fact Check · Supported by 2026 empirical studies</span></span></span><span class="drawer-tag"><span class="prov-dot prov-dot--ai" aria-hidden="true"></span>AI-Researched</span></summary>
+
+<div class="verdict-strip"><span class="verdict-label">Verdict</span><span>Yes—2026 studies confirm full delegation lowers comprehension and shifts work to supervision, though active interrogation helps preserve learning.</span></div>
+
+<div class="stat-row">
+  <div class="stat-card"><div class="stat-num">-17%</div><div class="stat-desc">Post-task comprehension &amp; debugging score under AI delegation (Anthropic RCT)</div></div>
+  <div class="stat-card"><div class="stat-num">~82%</div><div class="stat-desc">Engineers spending less time writing and more supervising AI (Vella &amp; Blincoe)</div></div>
+  <div class="stat-card"><div class="stat-num">2×</div><div class="stat-desc">Jump in worsened developer experience, from 14% to 27% (6-month study)</div></div>
+</div>
 
 Yes — empirical studies from 2026 closely mirror this experience:
 
@@ -25,8 +37,8 @@ Yes — empirical studies from 2026 closely mirror this experience:
 
 </details>
 
-<details class="details-solution">
-<summary>Can we keep learning without sacrificing speed? (1–2 practical options &amp; the bottom line)</summary>
+<details class="calm-drawer details-solution">
+<summary><span class="drawer-left"><span class="drawer-chev" aria-hidden="true">▸</span><span class="drawer-text"><span class="drawer-title">What actually helps?</span><span class="drawer-hint">Can we keep learning without sacrificing speed? · 2 practical options &amp; the bottom line</span></span></span><span class="drawer-tag"><span class="prov-dot prov-dot--ai" aria-hidden="true"></span>AI-Researched</span></summary>
 
 Most generic advice ("just write code manually" or "review every line like before") clashes with real business pressure for faster output. Two realistic ways to adapt without stalling delivery:
 
